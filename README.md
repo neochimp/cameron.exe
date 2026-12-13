@@ -1,0 +1,3 @@
+# cameron.exe
+## Me as a desktop companion
+I made this as a gift for my girlfriend, it would be quite odd if you were to clone this repo...
