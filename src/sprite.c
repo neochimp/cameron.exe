@@ -1,0 +1,24 @@
+#include "sprite.h"
+
+#define STB_IMAGE_IMPLEMENTATION
+#include "../external/stb_image.h"
+
+int sprite_load(Sprite* sprite, const char* path) {
+    int channels; 
+    sprite->pixels = stbi_load(path, &sprite->width, &sprite->height, &channels, 4);
+    if(!sprite->pixels) {
+        return 0;
+    }
+    return 1;
+}
+
+void sprite_free(Sprite* sprite){
+    if (sprite->pixels) {
+        stbi_image_free(sprite->pixels);
+        sprite->pixels = NULL;
+    }
+
+    sprite->width = 0;
+    sprite->height = 0;
+}
+

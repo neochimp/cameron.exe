@@ -1,0 +1,30 @@
+CC      = gcc
+TARGET  = build/cameron.exe
+SRCS    = $(wildcard src/*.c)
+OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS))
+CFLAGS  = -Wall -Wextra -O2 -MMD -MP
+LDFLAGS = -mwindows
+LDLIBS  = -lgdi32 -luser32
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CC) $(OBJS) -o $@ $(LDFLAGS) $(LDLIBS)
+	@if not exist build\assets mkdir build\assets
+	xcopy /y /e /q assets build\assets > nul
+
+build/obj/%.o: src/%.c | build/obj
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/obj:
+	@if not exist build\obj mkdir build\obj
+
+run: all
+	cd build && cameron.exe
+
+clean:
+	@if exist build rmdir /s /q build
+
+-include $(OBJS:.o=.d)
+
+.PHONY: all run clean
