@@ -5,6 +5,8 @@ typedef struct {
     unsigned char* pixels;
     int width;
     int height;
+    int x;
+    int y;
 } Sprite;
 
 int sprite_load(Sprite* sprite, const char* path);

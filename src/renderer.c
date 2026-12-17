@@ -1,5 +1,4 @@
 #include <windows.h>
-#include "sprite.h"
 #include "renderer.h"
 
 static HDC g_memdc = NULL;

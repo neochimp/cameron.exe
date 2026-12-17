@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "window.h"
+#include "animation.h"
 
 #define WINDOW_CLASS_NAME "cameron.exe"
 
@@ -27,15 +28,19 @@ static LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wParam, LPAR
         case WM_LBUTTONDOWN: 
             // left mouse button pressed
             // implement click behavior here 
+            KillTimer(hwnd, TIMER_ID);
             PostQuitMessage(0);
             return 0;
         case WM_RBUTTONDOWN:
             // right mouse button pressed
             return 0;
         case WM_TIMER:
-            // notify animation system
+            if (wParam == TIMER_ID) {
+                animation_update(hwnd);
+            }
             return 0;
         case WM_DESTROY: 
+            KillTimer(hwnd, TIMER_ID);
             PostQuitMessage(0);
             return 0;
         default:
@@ -79,6 +84,16 @@ int window_init(HINSTANCE instance, int width, int height) {
         g_instance, 
         NULL
     );
+    
+    HWND taskbar = FindWindowA("Shell_TrayWnd", NULL);
+    if (taskbar) {
+        SetWindowPos(
+            g_hwnd,
+            taskbar,
+            0, 0, 0, 0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE
+        );
+    }
 
     return g_hwnd != NULL;
 }
