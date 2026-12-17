@@ -1,6 +1,8 @@
 #include <windows.h>
 #include "window.h"
 #include "animation.h"
+#include "actions.h"
+
 
 #define WINDOW_CLASS_NAME "cameron.exe"
 
@@ -28,19 +30,21 @@ static LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wParam, LPAR
         case WM_LBUTTONDOWN: 
             // left mouse button pressed
             // implement click behavior here 
-            KillTimer(hwnd, TIMER_ID);
+            KillTimer(hwnd, ANIMATION_TIMER_ID);
             PostQuitMessage(0);
             return 0;
         case WM_RBUTTONDOWN:
             // right mouse button pressed
             return 0;
         case WM_TIMER:
-            if (wParam == TIMER_ID) {
+            if (wParam == ANIMATION_TIMER_ID) {
                 animation_update(hwnd);
+            } else if (wParam == ACTION_TIMER_ID) {
+                action_handle_timer(hwnd);
             }
             return 0;
         case WM_DESTROY: 
-            KillTimer(hwnd, TIMER_ID);
+            KillTimer(hwnd, ANIMATION_TIMER_ID);
             PostQuitMessage(0);
             return 0;
         default:

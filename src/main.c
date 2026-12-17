@@ -2,6 +2,7 @@
 #include "window.h"
 #include "renderer.h"
 #include "animation.h"
+#include "actions.h"
 
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prev, LPSTR cmd, int show) {
     Sprite cameron = {0};
@@ -25,7 +26,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prev, LPSTR cmd, int show) {
 
     window_show();
     animation_init(&cameron);
-    sprite_enter(hwnd);
+    action_enter(hwnd);
 
     MSG msg;
     while(GetMessage(&msg, NULL, 0, 0)) {
