@@ -1,12 +1,20 @@
 #include <windows.h>
+#include <stdio.h>
 #include "window.h"
 #include "renderer.h"
 #include "animation.h"
 #include "actions.h"
 
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prev, LPSTR cmd, int show) {
+    //allowing printf for debugging
+    AllocConsole();
+
+    FILE* console;
+    freopen_s(&console, "CONOUT$", "w", stdout);
+    freopen_s(&console, "CONOUT$", "w", stderr);
+
     Sprite cameron = {0};
-    if (!sprite_load(&cameron, "assets/sprites/neutral.png")) {
+    if (!sprite_load(&cameron, "assets/sprites/smile.png")) {
         MessageBoxA(NULL, "camerontest.png not found", "debug", MB_OK);
         return 1;
     }
