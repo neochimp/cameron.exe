@@ -33,7 +33,7 @@ static LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wParam, LPAR
                 action_gift_box(hwnd, NO_CALLBACK_PARAMETER);
             return 0;
         case WM_RBUTTONDOWN:
-                action_close_app(hwnd, NO_CALLBACK_PARAMETER);
+                action_goodbye(hwnd, NO_CALLBACK_PARAMETER);
             return 0;
         case WM_TIMER:
             if (wParam == ANIMATION_TIMER_ID) {

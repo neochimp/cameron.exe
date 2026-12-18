@@ -28,11 +28,11 @@ typedef struct {
 } JiggleKeyframe;
 
 static const JiggleKeyframe jiggleFrames[] = {
-    {0.00f, 1.00f, 1.00f},  // Normal
-    {0.15f, 1.12f, 0.82f},  // Squash
-    {0.40f, 0.92f, 1.12f},  // Stretch
-    {0.65f, 1.05f, 0.96f},  // Overshoot
-    {1.00f, 1.00f, 1.00f}   // Settle
+    {0.00f, 1.00f, 1.00f},  //normal
+    {0.15f, 1.12f, 0.82f},  //squish
+    {0.40f, 0.92f, 1.12f},  //stretch
+    {0.65f, 1.05f, 0.96f},  //overshoot
+    {1.00f, 1.00f, 1.00f}   //settle
 };
 
 #define JIGGLE_FRAME_COUNT \

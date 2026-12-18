@@ -40,9 +40,15 @@ void action_exit(HWND hwnd, callback_parameter none) {
     squishCounter = 0;
 }
 
-void action_close_app(HWND hwnd, callback_parameter none) {
+void action_goodbye(HWND hwnd, callback_parameter none) {
+    dialogue_show("Bye byeee", 10000);
+    animation_change_sprite("assets/sprites/gift_wave.png");
+    animation_set_callback(action_close_app, NO_CALLBACK_PARAMETER);
     sprite_exit(hwnd);
-    DestroyWindow(hwnd);
+}
+
+void action_close_app(HWND hwnd, callback_parameter none) {
+    DestroyWindow(hwnd); 
 }
 
 void action_wait_complete(HWND hwnd, callback_parameter none) {
@@ -65,7 +71,16 @@ void action_change_sprite(HWND hwnd, callback_parameter sprite_path) {
 void action_gift_open(HWND hwnd, callback_parameter none) {
     animation_change_sprite("assets/sprites/gift_surprise.png");
     action_enter(hwnd, NO_CALLBACK_PARAMETER);
-    dialogue_show("I'm going to kill myself!", 10000);
+    static DialogueLine gift_open[] = {
+        {"Merry Christmas!!", 4000},
+        {"I digitized myself!", 3000},
+        {"Now I can bother you even more while you work", 4000},
+        {":3", 2000},
+        {"Left click to pet me!", 5000},
+        {"Right click if you hate me and want to get rid of me", 5000}
+    };
+    dialogue_start(gift_open, 6);
+    //dialogue_show("I'm going to kill myself!", 10000);
 }
 
 void action_gift_box(HWND hwnd, callback_parameter none) {
