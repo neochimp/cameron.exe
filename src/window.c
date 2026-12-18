@@ -30,11 +30,10 @@ static LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wParam, LPAR
         case WM_LBUTTONDOWN: 
             // left mouse button pressed
             // implement click behavior here 
-            KillTimer(hwnd, ANIMATION_TIMER_ID);
-            PostQuitMessage(0);
+                action_jiggle(hwnd, NO_CALLBACK_PARAMETER);
             return 0;
         case WM_RBUTTONDOWN:
-            // right mouse button pressed
+                action_exit(hwnd, NO_CALLBACK_PARAMETER);
             return 0;
         case WM_TIMER:
             if (wParam == ANIMATION_TIMER_ID) {

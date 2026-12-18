@@ -24,7 +24,7 @@ void action_handle_timer(HWND hwnd) {
 }
 
 void action_enter(HWND hwnd, callback_parameter none) {
-    animation_set_callback(action_wait_complete, NO_CALLBACK_PARAMETER);
+    //animation_set_callback(action_wait_complete, NO_CALLBACK_PARAMETER);
     sprite_enter(hwnd);
 }
 
@@ -39,4 +39,8 @@ void action_close_app(HWND hwnd, callback_parameter none) {
 
 void action_wait_complete(HWND hwnd, callback_parameter none) {
     action_wait(hwnd, 2, action_exit, NO_CALLBACK_PARAMETER);
+}
+
+void action_jiggle(HWND hwnd, callback_parameter none){
+    sprite_jiggle(hwnd);
 }

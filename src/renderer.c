@@ -86,33 +86,66 @@ int renderer_draw(HWND hwnd, const Sprite* sprite, int x, int y) {
         return 0;
     }
 
+    //calculate scaled dimensions
+    float scaleX = sprite->scale_x;
+    float scaleY = sprite->scale_y;
+    
+    if (scaleX <= 0.0f || scaleY <= 0.0f) {
+        return 0;
+    }
+
+    int drawWidth = (int)(sprite->width * scaleX);
+    int drawHeight = (int)(sprite->height * scaleY);
+
+
     //create surface if dimensions changed
-    if (!g_bitmap || g_w != sprite->width || g_h != sprite->height) {
-        if (!renderer_create_surface(sprite->width, sprite->height)) {
+    if (!g_bitmap || g_w != drawWidth || g_h != drawHeight) {
+        if (!renderer_create_surface(drawWidth, drawHeight)) {
             return 0;
         }
     }
 
-    // rgba -> premultiplied bgra (required by UpdateLayeredWindow)
-    unsigned char* src = sprite->pixels;
-    unsigned char* dst = g_bitmap_bits;
-    int pixel_count = g_w * g_h;
-    for (int i = 0; i < pixel_count; i++) {
-        unsigned char r = src[i*4], g = src[i*4+1], b = src[i*4+2], a = src[i*4+3];
-        dst[i*4+0] = b * a / 255;
-        dst[i*4+1] = g * a / 255;
-        dst[i*4+2] = r * a / 255;
-        dst[i*4+3] = a;
+    //scale source pixels into destination bitmap
+    for (int dy = 0; dy < drawHeight; dy++) {
+        int sy = dy * sprite->height / drawHeight;
+
+        for (int dx = 0; dx < drawWidth; dx++) {
+            int sx = dx * sprite->width / drawWidth;
+
+            int srcIndex = (sy * sprite->width + sx) * 4;
+            int dstIndex = (dy * drawWidth + dx) * 4;
+
+            unsigned char r = sprite->pixels[srcIndex];
+            unsigned char g = sprite->pixels[srcIndex + 1];
+            unsigned char b = sprite->pixels[srcIndex + 2];
+            unsigned char a = sprite->pixels[srcIndex + 3];
+
+            // Premultiplied BGRA
+            g_bitmap_bits[dstIndex]     = b * a / 255;
+            g_bitmap_bits[dstIndex + 1] = g * a / 255;
+            g_bitmap_bits[dstIndex + 2] = r * a / 255;
+            g_bitmap_bits[dstIndex + 3] = a;
+        }
     }
 
-    //position and dimensions
-    POINT pos = { x, y };
-    SIZE size = { g_w, g_h };
+
+    //anchor sprite at bottom-center
+    POINT pos = {
+        x - (drawWidth - sprite->width) / 2,
+        y + sprite->height - drawHeight
+    };
+
+    SIZE size = { drawWidth, drawHeight };
     POINT src_pos = { 0, 0 };
 
-    //configure alpha blending
-    BLENDFUNCTION blend = { AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
-    return UpdateLayeredWindow(hwnd, NULL, &pos, &size, g_memdc, &src_pos, 0, &blend, ULW_ALPHA);
+    BLENDFUNCTION blend = {
+        AC_SRC_OVER, 0, 255, AC_SRC_ALPHA
+    };
+
+    return UpdateLayeredWindow(
+        hwnd, NULL, &pos, &size,
+        g_memdc, &src_pos, 0, &blend, ULW_ALPHA
+    );
 
 }
 

@@ -7,6 +7,8 @@ typedef struct {
     int height;
     int x;
     int y;
+    float scale_x;
+    float scale_y;
 } Sprite;
 
 int sprite_load(Sprite* sprite, const char* path);

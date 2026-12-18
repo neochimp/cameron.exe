@@ -9,6 +9,8 @@ int sprite_load(Sprite* sprite, const char* path) {
     if(!sprite->pixels) {
         return 0;
     }
+    sprite->scale_x = 1.0f;
+    sprite->scale_y = 1.0f;
     return 1;
 }
 

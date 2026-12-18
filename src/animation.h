@@ -7,6 +7,13 @@
 #define ANIMATION_TIMER_ID 1
 #define TIMER_INTERVAL 8
 
+typedef enum {
+    ANIM_NONE,
+    ANIM_ENTER,
+    ANIM_EXIT,
+    ANIM_JIGGLE
+} AnimationType;
+
 void animation_init(Sprite* sprite);
 void animation_update(HWND hwnd);
 
@@ -17,5 +24,6 @@ void animation_set_callback(AnimationCallback callback, callback_parameter data)
 
 void sprite_enter(HWND hwnd);
 void sprite_exit(HWND hwnd);
+void sprite_jiggle(HWND hwnd);
 
 #endif

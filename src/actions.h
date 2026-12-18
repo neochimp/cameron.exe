@@ -36,5 +36,6 @@ void action_enter(HWND hwnd, callback_parameter none);
 void action_exit(HWND hwnd, callback_parameter none);
 void action_close_app(HWND hwnd, callback_parameter none);
 void action_wait_complete(HWND hwnd, callback_parameter none);
+void action_jiggle(HWND hwnd, callback_parameter none);
 
 #endif
