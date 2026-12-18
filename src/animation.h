@@ -21,6 +21,7 @@ void animation_update(HWND hwnd);
 typedef void (*AnimationCallback)(HWND hwnd, callback_parameter data);
 //set the function that will occur after animation finishes
 void animation_set_callback(AnimationCallback callback, callback_parameter data);
+int animation_change_sprite(const char* path);
 
 void sprite_enter(HWND hwnd);
 void sprite_exit(HWND hwnd);

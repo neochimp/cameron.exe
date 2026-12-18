@@ -1,9 +1,12 @@
 #include "actions.h"
 #include "animation.h"
+#include "sprite.h"
+#include <stdio.h>
 
 static ActionCallback onWaitComplete = NULL;
 static callback_parameter onWaitCompleteData = NO_CALLBACK_PARAMETER;
 
+static int squishCounter = 0;
 
 //set a time in seconds that triggers ActionCallback when done
 void action_wait(HWND hwnd, int seconds, ActionCallback callback, callback_parameter data) {
@@ -26,11 +29,13 @@ void action_handle_timer(HWND hwnd) {
 void action_enter(HWND hwnd, callback_parameter none) {
     //animation_set_callback(action_wait_complete, NO_CALLBACK_PARAMETER);
     sprite_enter(hwnd);
+    squishCounter = 0;
 }
 
 void action_exit(HWND hwnd, callback_parameter none) {
     animation_set_callback(action_close_app, NO_CALLBACK_PARAMETER);
     sprite_exit(hwnd);
+    squishCounter = 0;
 }
 
 void action_close_app(HWND hwnd, callback_parameter none) {
@@ -43,4 +48,10 @@ void action_wait_complete(HWND hwnd, callback_parameter none) {
 
 void action_jiggle(HWND hwnd, callback_parameter none){
     sprite_jiggle(hwnd);
+    squishCounter++;
+    printf("%d", squishCounter);
+
+    if (squishCounter >= 3) {
+        animation_change_sprite("assets/items/gift_open.png");
+    }
 }

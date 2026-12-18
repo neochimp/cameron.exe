@@ -71,10 +71,6 @@ static void animation_jiggle_update(void) {
 }
 
 void animation_update(HWND hwnd) {
-    char buffer[128];
-
-    sprintf(buffer, "Current animation: %d\n", currentAnimation);
-    OutputDebugStringA(buffer);
 
     if (!activeSprite || currentAnimation == ANIM_NONE) return;
     switch (currentAnimation) {
@@ -125,6 +121,11 @@ void animation_update(HWND hwnd) {
 void animation_set_callback(AnimationCallback callback, callback_parameter data) {
     onAnimationComplete = callback;
     onAnimationCompleteData = data;
+}
+
+int animation_change_sprite(const char* path) {
+    if (!activeSprite) return 0;
+    return sprite_change(activeSprite, path);
 }
 
 void sprite_enter(HWND hwnd) {
