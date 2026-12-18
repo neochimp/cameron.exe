@@ -26,7 +26,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prev, LPSTR cmd, int show) {
 
     window_show();
     animation_init(&cameron);
-    action_enter(hwnd);
+    action_enter(hwnd, NO_CALLBACK_PARAMETER);
 
     MSG msg;
     while(GetMessage(&msg, NULL, 0, 0)) {

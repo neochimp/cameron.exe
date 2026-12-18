@@ -7,6 +7,7 @@
 
 static Sprite* activeSprite = NULL;
 static AnimationCallback onAnimationComplete = NULL;
+static callback_parameter onAnimationCompleteData = NO_CALLBACK_PARAMETER;
 
 static int moving = FALSE;
 static int targetY = 0;
@@ -30,8 +31,10 @@ void animation_update(HWND hwnd) {
         //if there is an animation callback set trigger and clear it
         if (onAnimationComplete) {
             AnimationCallback callback = onAnimationComplete;
+            callback_parameter callback_data = onAnimationCompleteData;
             onAnimationComplete = NULL;
-            callback(hwnd);
+            onAnimationCompleteData = NO_CALLBACK_PARAMETER;
+            callback(hwnd, callback_data);
         }
 
     } else {
@@ -45,8 +48,9 @@ void animation_update(HWND hwnd) {
     renderer_draw(hwnd, activeSprite, currentX, activeSprite->y);    
 }
 
-void animation_set_callback(AnimationCallback callback) {
+void animation_set_callback(AnimationCallback callback, callback_parameter data) {
     onAnimationComplete = callback;
+    onAnimationCompleteData = data;
 }
 
 void sprite_enter(HWND hwnd) {
