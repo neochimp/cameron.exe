@@ -8,11 +8,11 @@
 
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prev, LPSTR cmd, int show) {
     //allowing printf for debugging
-    AllocConsole();
+    // AllocConsole();
 
-    FILE* console;
-    freopen_s(&console, "CONOUT$", "w", stdout);
-    freopen_s(&console, "CONOUT$", "w", stderr);
+    // FILE* console;
+    // freopen_s(&console, "CONOUT$", "w", stdout);
+    // freopen_s(&console, "CONOUT$", "w", stderr);
 
     Sprite cameron = {0};
     if (!sprite_load(&cameron, "assets/items/gift_closed.png")) {

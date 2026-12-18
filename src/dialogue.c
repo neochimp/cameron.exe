@@ -1,6 +1,10 @@
 #include <windows.h>
 #include "dialogue.h"
 #include "renderer.h"
+#include <stdlib.h>
+
+#define TALK_DELAY_MIN 100
+#define TALK_DELAY_MAX 300
 
 #define BUBBLE_PADDING_X 14
 #define BUBBLE_PADDING_Y 18
@@ -23,6 +27,8 @@ static int g_currentLine = 0;
 static DialogueAnimation g_animation = {0};
 static int g_animationActive = FALSE;
 static int g_animationFrame = FALSE;
+static DWORD g_talkStartTime = 0;
+static int g_talkDuration = 0;
 
 DialogueLine gift_open[] = {
     {"Merry Christmas!!", 2000},
@@ -31,15 +37,42 @@ DialogueLine gift_open[] = {
     {":3", 2000}
 };
 
-void dialogue_init(HWND hwnd) {
-    g_hwnd = hwnd;
+static int get_random_talk_delay(void) {
+    return TALK_DELAY_MIN + rand() % (TALK_DELAY_MAX - TALK_DELAY_MIN + 1);
 }
 
-void dialogue_show(const char* text, int duration) {
+void dialogue_init(HWND hwnd) {
+    g_hwnd = hwnd;
+    srand((unsigned int)GetTickCount());
+}
+
+void dialogue_show(const char* text, int duration, int talkDuration) {
     if (!g_hwnd || !text) return;
 
     g_text = text;
     g_visible = TRUE;
+
+    g_talkDuration = talkDuration;
+    g_animationFrame = 0;
+
+    if (g_animation.frame1 &&
+        g_animation.frame2 &&
+        talkDuration > 0) {
+
+        g_animationActive = TRUE;
+        g_talkStartTime = GetTickCount();
+
+        SetTimer(
+            g_hwnd,
+            DIALOGUE_ANIMATION_TIMER_ID,
+            get_random_talk_delay(),
+            NULL
+        );
+    }
+    else {
+        g_animationActive = FALSE;
+        KillTimer(g_hwnd, DIALOGUE_ANIMATION_TIMER_ID);
+    }
 
     renderer_redraw();
 
@@ -56,7 +89,8 @@ void dialogue_start(DialogueLine* lines, int count) {
 
     dialogue_show(
         g_lines[g_currentLine].text,
-        g_lines[g_currentLine].duration
+        g_lines[g_currentLine].duration,
+        g_lines[g_currentLine].talkDuration
     );
 }
 
@@ -72,7 +106,8 @@ void dialogue_next(HWND hwnd) {
 
     dialogue_show(
         g_lines[g_currentLine].text,
-        g_lines[g_currentLine].duration
+        g_lines[g_currentLine].duration,
+        g_lines[g_currentLine].talkDuration
     );
 }
 
@@ -93,14 +128,47 @@ void dialogue_hide(HWND hwnd) {
 void dialogue_set_animation(Sprite* frame1, Sprite* frame2, int frameDuration) {
     g_animation.frame1 = frame1;
     g_animation.frame2 = frame2;
-    g_animation.frameDuration = frameDuration;
+
+    g_animationFrame = 0;
+
+    //if dialogue is already visible, start the animation.
+    if (g_visible && frame1 && frame2 && frameDuration > 0) {
+        g_animationActive = TRUE;
+        SetTimer(g_hwnd, DIALOGUE_ANIMATION_TIMER_ID, frameDuration, NULL);
+    }
+}
+
+Sprite* dialogue_get_current_frame(void) {
+    if (!g_animationActive) return NULL;
+
+    if (g_animationFrame == 0) {
+        return g_animation.frame1;
+    }
+
+    return g_animation.frame2;
 }
 
 void dialogue_handle_timer(HWND hwnd, UINT_PTR timerID) {
     if (timerID == DIALOGUE_TIMER_ID) {
         dialogue_next(hwnd);
     } else if (timerID == DIALOGUE_ANIMATION_TIMER_ID) {
-        //frame swapping
+        if (!g_animationActive) return;
+        
+        DWORD elapsed = GetTickCount() - g_talkStartTime;
+        
+        if (elapsed >= (DWORD)g_talkDuration) {
+            g_animationActive = FALSE;
+            KillTimer(hwnd, DIALOGUE_ANIMATION_TIMER_ID);
+
+            renderer_redraw();
+            return;
+        }
+
+        g_animationFrame = !g_animationFrame;
+
+        renderer_redraw();
+
+        SetTimer(hwnd, DIALOGUE_ANIMATION_TIMER_ID, get_random_talk_delay(), NULL);
     }
 }
 

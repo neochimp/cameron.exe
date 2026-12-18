@@ -95,6 +95,11 @@ int renderer_draw(HWND hwnd, const Sprite* sprite, int x, int y) {
         return 0;
     }
 
+    const Sprite* renderSprite = dialogue_get_current_frame();
+    if (!renderSprite) {
+        renderSprite = sprite;
+    }
+
     //calculate scaled dimensions
     float scaleX = sprite->scale_x;
     float scaleY = sprite->scale_y;
@@ -132,8 +137,7 @@ int renderer_draw(HWND hwnd, const Sprite* sprite, int x, int y) {
     }
 
     //clear the entire surface including alpha channel
-    ZeroMemory(g_bitmap_bits, surfaceWidth * surfaceHeight * 4);
-
+    ZeroMemory(g_bitmap_bits, g_w * g_h * 4);
     //position bubble at the top center.
     int bubbleX = 0;
     int bubbleY = (surfaceHeight - bubbleHeight) / 2 - 40;
@@ -170,26 +174,26 @@ int renderer_draw(HWND hwnd, const Sprite* sprite, int x, int y) {
     int spriteX = bubbleWidth + gap;
     int spriteY = (surfaceHeight - drawHeight) / 2;
 
-    int screenX = x - (drawWidth - sprite->width) / 2;
-    int screenY = y + sprite->height - drawHeight;
+    int screenX = x - (drawWidth - renderSprite->width) / 2;
+    int screenY = y + renderSprite->height - drawHeight;
 
     //scale source pixels into destination bitmap
     for (int dy = 0; dy < drawHeight; dy++) {
-        int sy = dy * sprite->height / drawHeight;
+        int sy = dy * renderSprite->height / drawHeight;
 
         for (int dx = 0; dx < drawWidth; dx++) {
-            int sx = dx * sprite->width / drawWidth;
+            int sx = dx * renderSprite->width / drawWidth;
 
-            int srcIndex = (sy * sprite->width + sx) * 4;
+            int srcIndex = (sy * renderSprite->width + sx) * 4;
 
             int dstX = spriteX + dx;
             int dstY = spriteY + dy;
             int dstIndex = (dstY * surfaceWidth + dstX) * 4;
 
-            unsigned char r = sprite->pixels[srcIndex];
-            unsigned char g = sprite->pixels[srcIndex + 1];
-            unsigned char b = sprite->pixels[srcIndex + 2];
-            unsigned char a = sprite->pixels[srcIndex + 3];
+            unsigned char r = renderSprite->pixels[srcIndex];
+            unsigned char g = renderSprite->pixels[srcIndex + 1];
+            unsigned char b = renderSprite->pixels[srcIndex + 2];
+            unsigned char a = renderSprite->pixels[srcIndex + 3];
 
             // Premultiply source RGB.
             unsigned int srcB = b * a / 255;
