@@ -14,7 +14,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prev, LPSTR cmd, int show) {
     freopen_s(&console, "CONOUT$", "w", stderr);
 
     Sprite cameron = {0};
-    if (!sprite_load(&cameron, "assets/sprites/smile.png")) {
+    if (!sprite_load(&cameron, "assets/items/gift_closed.png")) {
         MessageBoxA(NULL, "camerontest.png not found", "debug", MB_OK);
         return 1;
     }

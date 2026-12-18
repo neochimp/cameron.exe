@@ -33,12 +33,13 @@ void action_enter(HWND hwnd, callback_parameter none) {
 }
 
 void action_exit(HWND hwnd, callback_parameter none) {
-    animation_set_callback(action_close_app, NO_CALLBACK_PARAMETER);
+    printf("\nAction Exit");
     sprite_exit(hwnd);
     squishCounter = 0;
 }
 
 void action_close_app(HWND hwnd, callback_parameter none) {
+    sprite_exit(hwnd);
     DestroyWindow(hwnd);
 }
 
@@ -46,12 +47,33 @@ void action_wait_complete(HWND hwnd, callback_parameter none) {
     action_wait(hwnd, 2, action_exit, NO_CALLBACK_PARAMETER);
 }
 
-void action_jiggle(HWND hwnd, callback_parameter none){
+void action_jiggle(HWND hwnd, callback_parameter none) {
+    sprite_jiggle(hwnd);
+    squishCounter++;
+    printf("%d", squishCounter);
+}
+//  example usage:
+//  animation_set_callback(action_change_sprite, (callback_parameter){.type = PATH_TYPE, .value.value_path = "assets/sprites/gift_surprise.png"});
+void action_change_sprite(HWND hwnd, callback_parameter sprite_path) {
+    if(sprite_path.type != PATH_TYPE) return;
+
+    animation_change_sprite(sprite_path.value.value_path);
+}
+
+void action_gift_open(HWND hwnd, callback_parameter none) {
+    animation_change_sprite("assets/sprites/gift_surprise.png");
+    action_enter(hwnd, NO_CALLBACK_PARAMETER);
+}
+
+void action_gift_box(HWND hwnd, callback_parameter none) {
     sprite_jiggle(hwnd);
     squishCounter++;
     printf("%d", squishCounter);
 
     if (squishCounter >= 3) {
         animation_change_sprite("assets/items/gift_open.png");
+        action_exit(hwnd, NO_CALLBACK_PARAMETER);
+        animation_set_callback(action_gift_open, NO_CALLBACK_PARAMETER);
+        action_exit(hwnd, NO_CALLBACK_PARAMETER);
     }
 }

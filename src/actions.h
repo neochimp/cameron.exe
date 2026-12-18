@@ -9,6 +9,7 @@ typedef union {
     int value_int;
     int value_bool;
     float value_float;
+    char* value_path;
 } data;
 
 //used to identify what is stored in the callback parameter
@@ -17,6 +18,7 @@ typedef enum {
     INT_TYPE,
     BOOL_TYPE,
     FLOAT_TYPE,
+    PATH_TYPE,
 } datatype;
 
 //wrapper for callback parameter with identifier
@@ -37,5 +39,9 @@ void action_exit(HWND hwnd, callback_parameter none);
 void action_close_app(HWND hwnd, callback_parameter none);
 void action_wait_complete(HWND hwnd, callback_parameter none);
 void action_jiggle(HWND hwnd, callback_parameter none);
+void action_change_sprite(HWND hwnd, callback_parameter sprite_path);
+
+//unique events
+void action_gift_box(HWND hwnd, callback_parameter none);
 
 #endif

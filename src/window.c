@@ -3,7 +3,6 @@
 #include "animation.h"
 #include "actions.h"
 
-
 #define WINDOW_CLASS_NAME "cameron.exe"
 
 //private window state
@@ -30,10 +29,10 @@ static LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wParam, LPAR
         case WM_LBUTTONDOWN: 
             // left mouse button pressed
             // implement click behavior here 
-                action_jiggle(hwnd, NO_CALLBACK_PARAMETER);
+                action_gift_box(hwnd, NO_CALLBACK_PARAMETER);
             return 0;
         case WM_RBUTTONDOWN:
-                action_exit(hwnd, NO_CALLBACK_PARAMETER);
+                action_close_app(hwnd, NO_CALLBACK_PARAMETER);
             return 0;
         case WM_TIMER:
             if (wParam == ANIMATION_TIMER_ID) {

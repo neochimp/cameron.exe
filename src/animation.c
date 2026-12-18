@@ -179,6 +179,17 @@ void sprite_exit(HWND hwnd) {
     activeSprite->scale_y = 1.0f;
 
     SetTimer(hwnd, ANIMATION_TIMER_ID, TIMER_INTERVAL, NULL);
+
+    HWND taskbar = FindWindowA("Shell_TrayWnd", NULL);
+    if (taskbar) {
+        SetWindowPos(
+            hwnd,
+            taskbar,
+            0, 0, 0, 0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE
+        );
+    }
+
 }
 
 void sprite_jiggle(HWND hwnd) {
