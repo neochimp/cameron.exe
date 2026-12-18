@@ -2,6 +2,7 @@
 #include "window.h"
 #include "animation.h"
 #include "actions.h"
+#include "dialogue.h"
 
 #define WINDOW_CLASS_NAME "cameron.exe"
 
@@ -39,6 +40,8 @@ static LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wParam, LPAR
                 animation_update(hwnd);
             } else if (wParam == ACTION_TIMER_ID) {
                 action_handle_timer(hwnd);
+            } else if (wParam == DIALOGUE_TIMER_ID || wParam == DIALOGUE_ANIMATION_TIMER_ID) {
+                dialogue_handle_timer(hwnd, wParam);
             }
             return 0;
         case WM_DESTROY: 

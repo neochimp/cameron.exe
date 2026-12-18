@@ -1,10 +1,19 @@
 #include <windows.h>
 #include "renderer.h"
+#include "dialogue.h"
+
+#define BUBBLE_GAP 12
 
 static HDC g_memdc = NULL;
 static HBITMAP g_bitmap = NULL;
 static HGDIOBJ g_old_bitmap = NULL;
 static unsigned char* g_bitmap_bits = NULL;
+
+static HWND g_lastHwnd = NULL;
+static const Sprite* g_lastSprite = NULL;
+static int g_lastX = 0;
+static int g_lastY = 0;
+
 
 static int g_w = 0;
 static int g_h = 0;
@@ -97,13 +106,72 @@ int renderer_draw(HWND hwnd, const Sprite* sprite, int x, int y) {
     int drawWidth = (int)(sprite->width * scaleX);
     int drawHeight = (int)(sprite->height * scaleY);
 
+    if (drawWidth <= 0 || drawHeight <= 0) return 0;
 
-    //create surface if dimensions changed
-    if (!g_bitmap || g_w != drawWidth || g_h != drawHeight) {
-        if (!renderer_create_surface(drawWidth, drawHeight)) {
+    //measure bubble before creating surface
+    int bubbleWidth = 0;
+    int bubbleHeight = 0;
+    
+    dialogue_get_size(g_memdc, &bubbleWidth, &bubbleHeight);
+
+    int gap = bubbleWidth > 0 ? BUBBLE_GAP : 0;
+
+    //combined surface dimensions
+    int surfaceWidth = drawWidth + bubbleWidth + gap;
+    int surfaceHeight = drawHeight;
+
+    if (bubbleHeight > surfaceHeight) {
+        surfaceHeight = bubbleHeight;
+    }
+
+    //recreate the DIB if its dimensions changed.
+    if (!g_bitmap || g_w != surfaceWidth || g_h != surfaceHeight) {
+        if (!renderer_create_surface(surfaceWidth, surfaceHeight)) {
             return 0;
         }
     }
+
+    //clear the entire surface including alpha channel
+    ZeroMemory(g_bitmap_bits, surfaceWidth * surfaceHeight * 4);
+
+    //position bubble at the top center.
+    int bubbleX = 0;
+    int bubbleY = (surfaceHeight - bubbleHeight) / 2 - 40;
+
+    //draw bubble using GDi.
+    if (dialogue_is_visible()) {
+        dialogue_draw(g_memdc, bubbleX, bubbleY);
+
+        //GDI doesn't reliably set alpha in a 32bit DIB.
+        //create a region matching the rounded bubble.
+        HRGN bubbleRegion = CreateRoundRectRgn(
+            bubbleX,
+            bubbleY,
+            bubbleX + bubbleWidth + 1,
+            bubbleY + bubbleHeight + 1,
+            32,
+            32
+        );
+
+        if (bubbleRegion) {
+            for (int py = bubbleY; py < bubbleY + bubbleHeight; py++) {
+                for (int px = bubbleX; px < bubbleX + bubbleWidth; px++) {
+                    if (PtInRegion(bubbleRegion, px, py)) {
+                        int index = (py * surfaceWidth + px) * 4;
+                        g_bitmap_bits[index + 3] = 255;
+                    }
+                }
+            }
+            DeleteObject(bubbleRegion);
+        }
+    }
+
+    //position sprite to the right of bubble
+    int spriteX = bubbleWidth + gap;
+    int spriteY = (surfaceHeight - drawHeight) / 2;
+
+    int screenX = x - (drawWidth - sprite->width) / 2;
+    int screenY = y + sprite->height - drawHeight;
 
     //scale source pixels into destination bitmap
     for (int dy = 0; dy < drawHeight; dy++) {
@@ -113,40 +181,72 @@ int renderer_draw(HWND hwnd, const Sprite* sprite, int x, int y) {
             int sx = dx * sprite->width / drawWidth;
 
             int srcIndex = (sy * sprite->width + sx) * 4;
-            int dstIndex = (dy * drawWidth + dx) * 4;
+
+            int dstX = spriteX + dx;
+            int dstY = spriteY + dy;
+            int dstIndex = (dstY * surfaceWidth + dstX) * 4;
 
             unsigned char r = sprite->pixels[srcIndex];
             unsigned char g = sprite->pixels[srcIndex + 1];
             unsigned char b = sprite->pixels[srcIndex + 2];
             unsigned char a = sprite->pixels[srcIndex + 3];
 
-            // Premultiplied BGRA
-            g_bitmap_bits[dstIndex]     = b * a / 255;
-            g_bitmap_bits[dstIndex + 1] = g * a / 255;
-            g_bitmap_bits[dstIndex + 2] = r * a / 255;
-            g_bitmap_bits[dstIndex + 3] = a;
+            // Premultiply source RGB.
+            unsigned int srcB = b * a / 255;
+            unsigned int srcG = g * a / 255;
+            unsigned int srcR = r * a / 255;
+            
+            unsigned int inverseAlpha = 255 - a;
+
+            //composite source over destination
+            g_bitmap_bits[dstIndex] = 
+                (unsigned char)(srcB + g_bitmap_bits[dstIndex] * inverseAlpha / 255);
+
+            g_bitmap_bits[dstIndex + 1] = 
+                (unsigned char)(srcG + g_bitmap_bits[dstIndex + 1] * inverseAlpha / 255);
+
+            g_bitmap_bits[dstIndex + 2] = 
+                (unsigned char)(srcR + g_bitmap_bits[dstIndex + 2] * inverseAlpha / 255);
+
+            g_bitmap_bits[dstIndex + 3] = 
+                (unsigned char)(a + g_bitmap_bits[dstIndex + 3] * inverseAlpha / 255);
         }
     }
 
 
     //anchor sprite at bottom-center
     POINT pos = {
-        x - (drawWidth - sprite->width) / 2,
-        y + sprite->height - drawHeight
+        screenX - spriteX,
+        screenY - spriteY
     };
 
-    SIZE size = { drawWidth, drawHeight };
+    SIZE size = { surfaceWidth, surfaceHeight };
     POINT src_pos = { 0, 0 };
 
     BLENDFUNCTION blend = {
         AC_SRC_OVER, 0, 255, AC_SRC_ALPHA
     };
 
+    g_lastHwnd = hwnd;
+    g_lastSprite = sprite;
+    g_lastX = x;
+    g_lastY = y;
+
     return UpdateLayeredWindow(
         hwnd, NULL, &pos, &size,
         g_memdc, &src_pos, 0, &blend, ULW_ALPHA
     );
 
+}
+
+void renderer_redraw(void) {
+    if (!g_lastHwnd || !g_lastSprite) return;
+    renderer_draw(
+        g_lastHwnd,
+        g_lastSprite,
+        g_lastX,
+        g_lastY
+    );
 }
 
 //release renderer resources

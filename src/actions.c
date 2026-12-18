@@ -2,11 +2,13 @@
 #include "animation.h"
 #include "sprite.h"
 #include <stdio.h>
+#include "dialogue.h"
 
 static ActionCallback onWaitComplete = NULL;
 static callback_parameter onWaitCompleteData = NO_CALLBACK_PARAMETER;
 
 static int squishCounter = 0;
+static int giftOpened = FALSE;
 
 //set a time in seconds that triggers ActionCallback when done
 void action_wait(HWND hwnd, int seconds, ActionCallback callback, callback_parameter data) {
@@ -63,6 +65,7 @@ void action_change_sprite(HWND hwnd, callback_parameter sprite_path) {
 void action_gift_open(HWND hwnd, callback_parameter none) {
     animation_change_sprite("assets/sprites/gift_surprise.png");
     action_enter(hwnd, NO_CALLBACK_PARAMETER);
+    dialogue_show("I'm going to kill myself!", 10000);
 }
 
 void action_gift_box(HWND hwnd, callback_parameter none) {
@@ -70,8 +73,9 @@ void action_gift_box(HWND hwnd, callback_parameter none) {
     squishCounter++;
     printf("%d", squishCounter);
 
-    if (squishCounter >= 3) {
+    if (squishCounter >= 3 && giftOpened == FALSE) {
         animation_change_sprite("assets/items/gift_open.png");
+        giftOpened = TRUE;
         action_exit(hwnd, NO_CALLBACK_PARAMETER);
         animation_set_callback(action_gift_open, NO_CALLBACK_PARAMETER);
         action_exit(hwnd, NO_CALLBACK_PARAMETER);

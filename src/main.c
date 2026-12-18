@@ -4,6 +4,7 @@
 #include "renderer.h"
 #include "animation.h"
 #include "actions.h"
+#include "dialogue.h"
 
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prev, LPSTR cmd, int show) {
     //allowing printf for debugging
@@ -36,6 +37,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prev, LPSTR cmd, int show) {
     animation_init(&cameron);
     action_enter(hwnd, NO_CALLBACK_PARAMETER);
 
+    dialogue_init(hwnd);
     MSG msg;
     while(GetMessage(&msg, NULL, 0, 0)) {
         TranslateMessage(&msg);
